@@ -59,10 +59,13 @@ def check_readme(version, sync):
 
 
 def should_release(version, before, tags):
-    if not before or before == "0" * 40:
+    if not before:
         return False
-    if not re.fullmatch("[0-9a-f]{40}", before):
-        raise ValueError("Invalid push base")
+    # Git uses full SHA-1 or SHA-256 IDs, with an all-zero ID for a new branch.
+    if len(before) not in (40, 64) or not re.fullmatch("[0-9a-f]+", before):
+        raise ValueError("Invalid push base: expected a 40- or 64-digit hexadecimal Git object ID")
+    if before == "0" * len(before):
+        return False
     # GitHub can initialize a repository with only a README before the first import.
     if not command("git", "ls-tree", "--name-only", before, "--", "CMakeLists.txt"):
         return False

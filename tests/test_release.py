@@ -21,20 +21,27 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.notes("1.10.1", changelog)
 
+    @patch.object(release, "command")
+    def test_new_branch_and_invalid_push_bases(self, git):
+        for base in (None, "", "0" * 40, "0" * 64):
+            self.assertFalse(release.should_release("1.10.0", base, []))
+        for base in ("HEAD", "a" * 39, "0" * 41, "a" * 63, "a" * 65, "g" * 64):
+            with self.subTest(base=base), self.assertRaisesRegex(ValueError, "Invalid push base"):
+                release.should_release("1.10.0", base, [])
+        git.assert_not_called()
+
     @patch.object(release, "command", return_value="project(Daymark VERSION 1.9.9 LANGUAGES CXX)")
     def test_only_forward_push(self, git):
-        for base in (None, "", "0" * 40):
-            self.assertFalse(release.should_release("1.10.0", base, []))
-        git.assert_not_called()
-        base = "a" * 40
-        self.assertTrue(release.should_release("1.10.0", base, ["v1.9.9", "vendor"]))
-        git.assert_called_with("git", "show", base + ":CMakeLists.txt")
-        self.assertFalse(release.should_release("1.9.9", base, []))
-        self.assertFalse(release.should_release("1.9.8", base, []))
-        self.assertFalse(release.should_release("1.10.0", base, ["v1.10.0"]))
-        self.assertFalse(release.should_release("1.10.0", base, ["v2.0.0"]))
+        for base in ("a" * 40, "b" * 64):
+            with self.subTest(length=len(base)):
+                self.assertTrue(release.should_release("1.10.0", base, ["v1.9.9", "vendor"]))
+                git.assert_called_with("git", "show", base + ":CMakeLists.txt")
+                self.assertFalse(release.should_release("1.9.9", base, []))
+                self.assertFalse(release.should_release("1.9.8", base, []))
+                self.assertFalse(release.should_release("1.10.0", base, ["v1.10.0"]))
+                self.assertFalse(release.should_release("1.10.0", base, ["v2.0.0"]))
         git.return_value = ""
-        self.assertFalse(release.should_release("1.10.0", base, []))
+        self.assertFalse(release.should_release("1.10.0", "a" * 40, []))
 
     def packages(self, folder):
         for arch in ("x64", "arm64"):
