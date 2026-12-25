@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Installer>
+    <Name>日序 Daymark</Name>
+    <Version>@VERSION@</Version>
+    <Title>日序 Daymark  ·  @VERSION@</Title>
+    <Publisher>Daymark</Publisher>
+    <TargetDir>@target@</TargetDir>
+    <StartMenuDir>日序 Daymark</StartMenuDir>
+    <MaintenanceToolName>DaymarkMaintenance</MaintenanceToolName>
+    <RemoveTargetDir>false</RemoveTargetDir>
+    <AllowNonAsciiCharacters>true</AllowNonAsciiCharacters>
+    <AllowSpaceInPath>true</AllowSpaceInPath>
+    <AllowRepositoriesForOfflineInstaller>false</AllowRepositoriesForOfflineInstaller>
+    <RepositorySettingsPageVisible>false</RepositorySettingsPageVisible>
+    <PersistentLocalCache>false</PersistentLocalCache>
+    <SupportsModify>false</SupportsModify>
+    <WizardStyle>Classic</WizardStyle>
+    <WizardShowPageList>true</WizardShowPageList>
+    <WizardDefaultWidth>850</WizardDefaultWidth>
+    <WizardDefaultHeight>510</WizardDefaultHeight>
+    <WizardMinimumWidth>760</WizardMinimumWidth>
+    <WizardMinimumHeight>480</WizardMinimumHeight>
+    <TitleColor>#123e42</TitleColor>
+    @icon@
+    <RunProgram>@program@</RunProgram>
+    <RunProgramDescription>打开日序个人工作台</RunProgramDescription>
+    <ControlScript>controlscript.qs</ControlScript>
+    <StyleSheet>installer.qss</StyleSheet>
+    <Translations>
+        <Translation>ifw_zh_CN</Translation>
+        <Translation>@qt_catalog@</Translation>
+    </Translations>
+</Installer>

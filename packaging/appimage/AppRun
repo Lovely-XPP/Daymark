@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+bin=$(dirname "$0")/usr/bin
+if [ "${1:-}" = "--mcp" ]; then
+    shift
+    exec "$bin/DaymarkMcp" "$@"
+fi
+exec "$bin/Daymark" "$@"

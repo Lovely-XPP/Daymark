@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package>
+    <DisplayName>日序个人工作台</DisplayName>
+    <Description>项目管理、任务甘特图、进度日志、日报与周报。包含离线运行所需的 Qt 组件。</Description>
+    <Version>@VERSION@</Version>
+    <ReleaseDate>@today@</ReleaseDate>
+    <Default>true</Default>
+    <ForcedInstallation>true</ForcedInstallation>
+    <RequiresAdminRights>false</RequiresAdminRights>
+    <Script>installscript.qs</Script>
+    <UserInterfaces>
+        <UserInterface>shortcuts.ui</UserInterface>
+    </UserInterfaces>
+    <UpdateText>@changes@</UpdateText>
+</Package>

@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/daymark">
+        <file>mark@2x.png</file>
+        <file>lake.png</file>
+        <file>lake@2x.png</file>
+        <file alias="CHANGELOG">CHANGELOG</file>
+        <file alias="windows_installations.ps1">windows_installations.ps1</file>
+        <file alias="unix_installations.sh">unix_installations.sh</file>
+    </qresource>
+    @translation_resource@
+</RCC>

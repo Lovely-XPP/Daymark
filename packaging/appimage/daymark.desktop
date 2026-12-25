@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Daymark
+Name[zh_CN]=日序 Daymark
+Comment=Plan tasks, track progress and create work reports
+Comment[zh_CN]=安排任务、记录进度并生成工作报告
+Exec=Daymark
+Icon=daymark
+Terminal=false
+Categories=Office;ProjectManagement;

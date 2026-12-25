@@ -1,0 +1,127 @@
+cmake_minimum_required(VERSION 3.21)
+project(Daymark VERSION 1.11.1 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(MSVC)
+ add_compile_options(/utf-8 /permissive- /Zc:__cplusplus)
+endif()
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Sql Svg Quick QuickControls2 Network Concurrent LinguistTools)
+qt_standard_project_setup(REQUIRES 6.5)
+include(CTest)
+option(DAYMARK_UI_TESTS "Enable isolated desktop interaction tests in the app" OFF)
+if(BUILD_TESTING OR DAYMARK_UI_TESTS)
+ find_package(Qt6 REQUIRED COMPONENTS Test)
+endif()
+
+add_library(workspace STATIC src/language.cpp src/language.h src/store.cpp src/store.h src/reports.cpp src/reports.h
+        src/profiles.cpp src/profiles.h)
+target_include_directories(workspace PUBLIC src)
+target_link_libraries(workspace PUBLIC Qt6::Core Qt6::Sql Qt6::Gui PRIVATE Qt6::Network Qt6::Concurrent)
+add_library(daymark_mcp STATIC src/mcp_tools.cpp src/mcp_tools.h src/mcp_bridge.cpp src/mcp_bridge.h
+        src/appimage.h)
+target_link_libraries(daymark_mcp PUBLIC workspace Qt6::Network)
+add_library(daymark_http STATIC src/external_api.cpp src/external_api.h)
+target_link_libraries(daymark_http PUBLIC daymark_mcp)
+add_executable(DaymarkMcp src/mcp_main.cpp)
+target_link_libraries(DaymarkMcp PRIVATE daymark_mcp)
+target_compile_definitions(DaymarkMcp PRIVATE DAYMARK_VERSION="${PROJECT_VERSION}")
+qt_add_executable(Daymark WIN32 MACOSX_BUNDLE src/main.cpp src/desktop.cpp src/desktop.h src/startup.cpp src/startup.h src/icons.cpp src/icons.h src/scenery.cpp src/scenery.h)
+target_link_libraries(Daymark PRIVATE daymark_http)
+add_dependencies(Daymark DaymarkMcp)
+set_property(SOURCE src/main.cpp APPEND PROPERTY COMPILE_DEFINITIONS DAYMARK_VERSION="${PROJECT_VERSION}")
+target_link_libraries(Daymark PRIVATE workspace Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Svg)
+set_target_properties(Daymark PROPERTIES
+        MACOSX_BUNDLE_GUI_IDENTIFIER org.daymark.workspace
+        MACOSX_BUNDLE_BUNDLE_NAME "日序"
+        MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
+        MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION})
+if(WIN32)
+ target_link_libraries(Daymark PRIVATE comctl32)
+ enable_language(RC)
+ configure_file(assets/Daymark.rc.in Daymark.rc @ONLY)
+ target_sources(Daymark PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/Daymark.rc")
+ if(MINGW)
+  set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/Daymark.rc"
+          PROPERTIES COMPILE_OPTIONS "--use-temp-file")
+ endif()
+endif()
+
+file(GLOB ui_files CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "qml/*.qml")
+foreach(file IN LISTS ui_files)
+ get_filename_component(filename "${file}" NAME)
+ set_source_files_properties("${file}" PROPERTIES QT_RESOURCE_ALIAS "${filename}")
+endforeach()
+set_source_files_properties(qml/Desk.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+# Dynamic Windows builds are packaged with windeployqt --qmldir.
+get_target_property(core_type Qt6::Core TYPE)
+if(WIN32 AND core_type STREQUAL "SHARED_LIBRARY")
+ set(import_mode NO_IMPORT_SCAN)
+endif()
+# Keep the QML module directory separate from the Unix executable named Daymark.
+qt_add_qml_module(Daymark URI Daymark VERSION 1.0
+        OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/Daymark"
+        ${import_mode} QML_FILES ${ui_files})
+qt_add_resources(Daymark artwork PREFIX "/" FILES assets/valley.svg assets/mark.svg assets/sail.svg assets/cloud.svg docs/API.md docs/API.en.md)
+
+qt_add_lrelease(Daymark TS_FILES i18n/daymark_en.ts QM_FILES_OUTPUT_VARIABLE daymark_qm)
+foreach(app IN ITEMS Daymark DaymarkMcp)
+ qt_add_resources(${app} ${app}_translations PREFIX "/i18n"
+         BASE "${CMAKE_CURRENT_BINARY_DIR}" FILES ${daymark_qm})
+endforeach()
+
+if(BUILD_TESTING)
+ target_compile_definitions(DaymarkMcp PRIVATE DAYMARK_MCP_TESTS)
+ add_executable(mcp_test tests/mcp_test.cpp)
+ target_link_libraries(mcp_test PRIVATE daymark_mcp Qt6::Test)
+ add_dependencies(mcp_test DaymarkMcp)
+ add_test(NAME mcp COMMAND mcp_test)
+ add_executable(http_test tests/http_test.cpp)
+ target_link_libraries(http_test PRIVATE daymark_http Qt6::Test)
+ add_test(NAME http COMMAND http_test)
+ add_executable(ifw_workspace tests/ifw_workspace.cpp)
+ target_link_libraries(ifw_workspace PRIVATE workspace)
+ foreach(test IN ITEMS store reports language profiles)
+  qt_add_executable(${test}_test tests/${test}_test.cpp)
+  target_link_libraries(${test}_test PRIVATE workspace Qt6::Test)
+  add_test(NAME ${test} COMMAND ${test}_test)
+ endforeach()
+ qt_add_resources(language_test language_test_translations PREFIX "/i18n"
+         BASE "${CMAKE_CURRENT_BINARY_DIR}" FILES ${daymark_qm})
+endif()
+if(DAYMARK_UI_TESTS)
+ add_executable(login_test tests/login_test.cpp src/startup.cpp src/startup.h)
+ target_link_libraries(login_test PRIVATE daymark_http Qt6::Test)
+ add_dependencies(login_test Daymark)
+ add_test(NAME login COMMAND login_test)
+ set_tests_properties(login PROPERTIES TIMEOUT 65 ENVIRONMENT "DAYMARK_TEST_APP=$<TARGET_FILE:Daymark>;QT_FORCE_STDERR_LOGGING=1;QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+ add_library(desktop_checks STATIC tests/ui_smoke.cpp)
+ target_link_libraries(desktop_checks PRIVATE workspace Qt6::Quick Qt6::Test Qt6::Network)
+ target_link_libraries(Daymark PRIVATE desktop_checks)
+ set_property(SOURCE src/main.cpp APPEND PROPERTY COMPILE_DEFINITIONS DAYMARK_UI_TESTS)
+ add_test(NAME desktop COMMAND Daymark --smoke-test "${CMAKE_BINARY_DIR}/screens")
+ add_test(NAME desktop_english COMMAND Daymark --smoke-test "${CMAKE_BINARY_DIR}/screens-en")
+ set_tests_properties(desktop desktop_english PROPERTIES TIMEOUT 90 ENVIRONMENT
+         "QT_FORCE_STDERR_LOGGING=1;QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_SCALE_FACTOR=1")
+ set_property(TEST desktop_english APPEND PROPERTY ENVIRONMENT "DAYMARK_TEST_ENGLISH=1")
+ if(WIN32)
+  set_property(TEST desktop desktop_english APPEND PROPERTY ENVIRONMENT "QT_QPA_FONTDIR=$ENV{WINDIR}/Fonts")
+ endif()
+endif()
+
+include(GNUInstallDirs)
+if(APPLE)
+ add_custom_command(TARGET Daymark POST_BUILD
+         COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:DaymarkMcp>" "$<TARGET_FILE_DIR:Daymark>"
+         VERBATIM)
+ set_target_properties(DaymarkMcp PROPERTIES INSTALL_RPATH "@executable_path/../Frameworks")
+ install(TARGETS DaymarkMcp RUNTIME DESTINATION Daymark.app/Contents/MacOS)
+else()
+ install(TARGETS DaymarkMcp RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
+install(TARGETS Daymark BUNDLE DESTINATION . RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+qt_generate_deploy_qml_app_script(TARGET Daymark OUTPUT_SCRIPT deploy_script
+        NO_UNSUPPORTED_PLATFORM_ERROR)
+install(SCRIPT ${deploy_script})
+
+include(cmake/DaymarkInstaller.cmake)

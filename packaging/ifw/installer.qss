@@ -1,0 +1,83 @@
+/* Daymark's light "青岚" palette is self-contained, including on dark desktops. */
+QWidget {
+    background: #f4f8f8; color: #192f3f; font-size: 14px;
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    selection-background-color: #047762; selection-color: white;
+}
+InstallerGui, MaintenanceGui { qproperty-windowIcon: url(':/daymark/mark@2x.png'); }
+QFrame[frameShape="4"] { border: none; border-top: 1px solid #d5e5e5; max-height: 1px; }
+QFrame[frameShape="5"] { border: none; border-left: 1px solid #d5e5e5; max-width: 1px; }
+QLabel, QCheckBox, QRadioButton, QDialogButtonBox { background: transparent; }
+QCheckBox, QRadioButton { spacing: 9px; padding: 6px 0; }
+QCheckBox:focus, QRadioButton:focus { color: #047762; text-decoration: underline; }
+
+/* Leave the list viewport clear so that the lake stays anchored as the wizard grows. */
+QWidget#SideWidget {
+    background: #def5ef url(':/daymark/lake.png') no-repeat bottom center;
+    border-radius: 13px;
+}
+QListWidget#PageListWidget, QListWidget#PageListWidget QWidget#qt_scrollarea_viewport {
+    background: transparent; border: none;
+}
+QListWidget#PageListWidget { padding: 14px 12px; min-width: 176px; }
+QListWidget#PageListWidget::item { padding: 9px 14px; margin: 1px 0; border-radius: 8px; }
+QListWidget#PageListWidget::item:disabled { color: #38625f; }
+QListWidget#PageListWidget::item:enabled { color: white; background: #047762; }
+QWidget#IntroductionPage QLabel#MessageLabel {
+    background: white; color: #435e6c; border: 1px solid #dbe9e8;
+    border-radius: 13px; padding: 17px 22px;
+}
+QWidget#TargetDirectoryPage QLabel#MessageLabel, QWidget#StartMenuDirectoryPage QLabel {
+    color: #435e6c; padding: 4px 0 6px;
+}
+QWidget#Shortcuts { background: #e5f3f0; border-radius: 9px; }
+QScrollArea#ComponentSummaryScrollArea {
+    border: 1px solid #dbe9e8; border-radius: 12px; background: white; padding: 6px;
+}
+QScrollArea#ComponentSummaryScrollArea QWidget { background: white; }
+QLabel#InstallMsgLabel { color: #435e6c; font-size: 14px; padding-bottom: 8px; }
+QWidget#FinishedPage QLabel#LocationLabel {
+    background: #ddf4ed; color: #07695e; padding: 10px 14px; border-radius: 8px;
+}
+QLabel#WarningLabel, QLabel#ErrorLabel { color: #af352a; }
+
+QPushButton, QToolButton {
+    background: white; border: 1px solid #c4d6d8; border-radius: 8px;
+    min-height: 22px; padding: 7px 15px;
+}
+QPushButton { min-width: 64px; }
+QPushButton:hover, QToolButton:hover { background: #e4f5f1; border-color: #07826f; }
+QPushButton:default { background: #047762; color: white; border-color: #047762; font-weight: 600; }
+QPushButton:default:hover { background: #07826f; border-color: #07826f; }
+QPushButton:focus, QToolButton:focus { border: 2px solid #047762; padding: 6px 14px; }
+QPushButton:default:focus { border-color: #123e42; }
+QPushButton:pressed, QToolButton:pressed { background: #125655; color: white; }
+QPushButton:disabled, QToolButton:disabled { color: #74878d; background: #edf3f3; border-color: #d1e1e2; }
+QLineEdit, QComboBox, QSpinBox, QAbstractItemView, QTextEdit, QPlainTextEdit {
+    color: #192f3f; background: white; border: 1px solid #becfd2; border-radius: 8px;
+}
+QLineEdit, QComboBox, QSpinBox { padding: 7px 11px; min-height: 22px; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border: 2px solid #047762; padding: 6px 10px; }
+QAbstractItemView:focus, QTextEdit:focus, QPlainTextEdit:focus { border-color: #047762; }
+QWidget#StartMenuDirectoryPage QListWidget { padding: 4px; }
+QWidget#StartMenuDirectoryPage QListWidget::item { padding: 5px 9px; border-radius: 5px; }
+QWidget#StartMenuDirectoryPage QListWidget::item:hover { background: #edf7f5; }
+QWidget#StartMenuDirectoryPage QListWidget::item:selected { color: white; background: #047762; }
+QScrollBar:vertical { width: 12px; background: transparent; margin: 2px; }
+QScrollBar::handle:vertical { background: #9dbab8; border-radius: 4px; min-height: 28px; }
+QScrollBar::handle:vertical:hover { background: #548b85; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
+QTreeView::item { padding: 5px; }
+QHeaderView::section { background: #e2efee; color: #33595d; border: none; padding: 6px; }
+QProgressBar {
+    color: #123e42; background: #e1ebed; border: none; border-radius: 9px;
+    min-height: 20px; text-align: center; font-weight: 600;
+}
+QProgressBar::chunk {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #53c7b1, stop:1 #91e1c3);
+    border-radius: 9px;
+}
+QLabel#ProgressLabel, QLabel#FinishText { color: #435e6c; padding: 8px 0; }
+QTextEdit#DetailsBrowser { padding: 8px; }
+QToolTip { color: white; background: #123e42; border: none; padding: 6px; }
