@@ -70,6 +70,9 @@ jobs:
           arch: ${{ matrix.kit }}
           cache: true
           install-deps: false
+          # aqtinstall 3.3.0 looks in the old, unsplit Windows x64 repository for Qt 6.11+.
+          aqtsource: ${{ matrix.kit == 'win64_msvc2022_64' && 'git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4' || '' }}
+          py7zrversion: ${{ matrix.kit == 'win64_msvc2022_64' && '==1.1.4' || '==1.1.0' }}
       - name: Install native Qt Installer Framework 4.11.1
         if: runner.os == 'Windows'
         shell: pwsh
