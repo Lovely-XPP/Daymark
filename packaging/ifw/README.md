@@ -13,7 +13,7 @@
 已有同版本的部署目录时，只需重做安装包。
 
 ```powershell
-./scripts/package-ifw.ps1 -AppDir dist/Daymark-1.11.1
+./scripts/package-ifw.ps1 -AppDir dist/Daymark-1.11.2
 ```
 
 脚本可以从 `QT_IFW_ROOT`、PATH 或常见的 Qt Tools 目录找到工具。默认从主程序读取架构，生成 `dist/Daymark-<版本>-Windows-<架构>-Setup.exe`。可传 `-Arch x64` 或 `-Arch arm64` 校验指定架构。IFW 模板和应用必须同架构。已有 CMake 构建目录时也可以执行 `cmake --build build --target package_ifw`。该目标使用已部署的应用，路径可通过 `DAYMARK_IFW_APP_DIR` 覆盖，工具路径由 `DAYMARK_IFW_ROOT` 指定。
@@ -62,11 +62,11 @@ cmake --build build --target ifw_workspace
 可用 IFW 的 `devtool dump` 提取本项目生成的安装包，检查实际载荷。下面的命令不会向系统注册应用或创建桌面快捷方式。示例使用本机 IFW 4.11 和支持 7z 的 CMake。
 
 ```powershell
-$setup = (Resolve-Path dist/Daymark-1.11.1-Windows-x64-Setup.exe).Path
+$setup = (Resolve-Path dist/Daymark-1.11.2-Windows-x64-Setup.exe).Path
 $temp = (New-Item -ItemType Directory -Path "build/ifw-check-$([guid]::NewGuid().ToString('N'))").FullName
 & D:/Qt/Tools/QtInstallerFramework/4.11/bin/devtool.exe dump $setup "$temp/dump"
 if ($LASTEXITCODE) { throw "IFW dump failed" }
-$archive = "$temp/dump/metadata/org.daymark.workspace/1.11.1-Daymark.7z"
+$archive = "$temp/dump/metadata/org.daymark.workspace/1.11.2-Daymark.7z"
 $app = (New-Item -ItemType Directory -Path "$temp/app").FullName
 cmake -E chdir $app cmake -E tar xf $archive
 if ($LASTEXITCODE) { throw "Archive extraction failed" }

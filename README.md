@@ -8,8 +8,8 @@
 
 <!-- daymark:readme-versions:start -->
 <p align="center">
-  <a href="packaging/ifw/CHANGELOG"><img src="https://img.shields.io/badge/version-1.11.1-7954C9?style=flat-square" alt="当前版本 1.11.1"></a>
-  <a href="docs/RELEASE.md"><img src="https://img.shields.io/badge/development-1.11.2-687386?style=flat-square" alt="开发中 1.11.2"></a>
+  <a href="packaging/ifw/CHANGELOG"><img src="https://img.shields.io/badge/version-1.11.2-7954C9?style=flat-square" alt="当前版本 1.11.2"></a>
+  <a href="docs/RELEASE.md"><img src="https://img.shields.io/badge/development-1.11.3-687386?style=flat-square" alt="开发中 1.11.3"></a>
 </p>
 <!-- daymark:readme-versions:end -->
 
